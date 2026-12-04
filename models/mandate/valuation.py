@@ -29,9 +29,17 @@ So this module does three things differently from a stock DCF:
 
          annualized return ~= EPS growth + annualized multiple change
 
-     This is the framework that showed SNPS at ~23%/yr against CDNS at ~7%/yr
-     on identical EPS growth, with the entire difference coming from the
-     starting multiple.
+     This is the framework that showed SNPS at ~22%/yr against CDNS at
+     ~15%/yr. CORRECTED 4 Dec 2026: this comment used to claim ~7%/yr for
+     CDNS "on identical EPS growth," and both halves were wrong. The growth
+     rates are NOT identical -- Synopsys guides ~22% FY2027 EPS growth and
+     Cadence ~18% -- and once CDNS was actually added to ESTIMATES rather
+     than asserted in a comment, it came out at 14.9%, not 7%. The lesson is
+     the one this module exists to enforce: a number written in prose is not
+     an estimate. ~4 points of the 6.8-point gap is the starting multiple
+     (31.3x vs 21.6x forward) and ~4 points is the growth; both inputs
+     happen to favour Synopsys, which is why the gap survives every terminal
+     multiple from 7x to 35x instead of closing.
 
 WHEN A DCF IS THEATRE
 ---------------------

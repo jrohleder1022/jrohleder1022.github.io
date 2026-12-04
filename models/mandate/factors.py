@@ -666,6 +666,64 @@ CANDIDATES: dict[str, ExposureSet] = {
             ),
         ],
     ),
+    "CDNS": ExposureSet(
+        ticker="CDNS",
+        thesis=(
+            "Cadence Design Systems. The other half of the EDA duopoly, added "
+            "4 Dec 2026 to answer why its expected return comes out below "
+            "Synopsys's. The answer is the multiple, not the business. "
+            "Price ~$307 (2 Dec 2026), ~$84B cap, trailing P/E 61.0x on TTM "
+            "EPS of $5.03, forward P/E ~31.3x. FY2026 guidance: revenue "
+            "$6,260-6,340M (~19% growth) and non-GAAP EPS $8.05-8.15. Q3 2026 "
+            "revenue $1.63B (+22%), backlog $8.2B. Next report 18 Feb 2027. "
+            "AGAINST SYNOPSYS AT ~21.6x FORWARD: Cadence is 39% more "
+            "expensive while guiding SLOWER EPS growth (18-21% against ~22%). "
+            "Both inputs favour Synopsys, which is the whole reason the "
+            "returns differ. "
+            "WHY THE MARKET PAYS THE PREMIUM, and it is not irrational: "
+            "Cadence is the CLEANER business. No Ansys -- Synopsys paid ~$35B "
+            "and took ~$10B of debt for a simulation business now ~26% of "
+            "revenue, and this file's own scorecard put SNPS at 7.7% blended "
+            "ROIC against 26.7% ex-goodwill, so the deal is not yet earning "
+            "its cost of capital. Cadence has no equivalent digestion "
+            "problem. The 39% premium is payment for that cleanliness. "
+            "WHETHER IT IS THE RIGHT SIZE OF PREMIUM IS THE ACTUAL QUESTION, "
+            "and this file does not answer it."
+        ),
+        exposures=[
+            Exposure("semi_rd", 0.95,
+                     "HIGHER than Synopsys's revised 0.80, and that is the "
+                     "point: Cadence has no Ansys. It is close to a pure "
+                     "semiconductor-R&D take-rate business, where roughly a "
+                     "quarter of Synopsys is now simulation sold to aerospace, "
+                     "automotive and industrial customers. Cadence is the more "
+                     "concentrated bet on chip design budgets."),
+            Exposure("ai_capex", 0.30,
+                     "DOUBLE Synopsys's 0.15, and for a reason Synopsys's "
+                     "disclosure hides. Cadence's Palladium emulation and "
+                     "Protium prototyping hardware is estimated at 12-15% of "
+                     "revenue and sets record quarters on the AI design cycle "
+                     "-- an emulator is a CAPITAL purchase, not an R&D "
+                     "licence. Synopsys sells the same category in ZeBu and "
+                     "HAPS but does not break it out, so its 0.15 reflects "
+                     "what can be verified rather than what is certainly "
+                     "there. Treat the gap between these two numbers as a "
+                     "disclosure difference, not a confirmed business "
+                     "difference."),
+            Exposure("china_policy", 0.70,
+                     "Same BIS export-licence exposure as Synopsys from the "
+                     "May 2025 'is-informed' letters. EDA is the highest-"
+                     "leverage chokepoint in the semiconductor stack, which "
+                     "makes both companies standing policy targets."),
+            Exposure("rates_duration", 0.95,
+                     "HIGHER than Synopsys's 0.80 purely because of price: "
+                     "31.3x forward against 21.6x means more of the value sits "
+                     "in distant cash flows and more of it is lost to a "
+                     "re-rating. The expensive twin carries the duration."),
+            Exposure("market_beta", 1.05,
+                     "Same as Synopsys. Large-cap, profitable, high-quality."),
+        ],
+    ),
     "VOO": ExposureSet(
         ticker="VOO",
         thesis=(
@@ -2359,6 +2417,28 @@ ESTIMATES: dict[str, ReturnEstimate] = {
         caveat="Same treatment as MU and for the same reason. To value either, "
                "normalize the margin first and then decide what to pay for "
                "normalized earnings. Anything else is extrapolating a shortage.",
+    ),
+    "CDNS": ReturnEstimate(
+        "CDNS", eps_growth=0.18, current_multiple=31.3, target_multiple=24.0,
+        basis="18% EPS growth from FY2026 guidance of $8.05-8.15 non-GAAP on "
+              "~19% revenue growth, assuming modest deceleration. 31.3x is the "
+              "forward P/E at ~$307. Target 24x is a mature premium-EDA "
+              "multiple, giving -2.6%/yr of compression. Total ~15.4%. "
+              "THE COMPARISON THAT MATTERS: Synopsys comes out at 21.8% on 22% "
+              "guided EPS growth at 22.5x with essentially NO compression "
+              "assumed, because 22.5x is already near its own ten-year "
+              "average. Cadence loses 6.4 points to Synopsys and the entire "
+              "gap is 4 points of slower growth plus 2.4 points of multiple "
+              "drag. Force Cadence to Synopsys's 22x target and it falls "
+              "further, to ~14.5%.",
+        caveat="This is a RELATIVE conclusion and it is only as good as the "
+               "two multiples, both of which came from quote aggregators "
+               "rather than filings. Synopsys reports FQ4 on 8 Dec 2026, which "
+               "will reset its forward figure. And note what the 21.8% for "
+               "SNPS assumes: that its discount to Cadence NEVER closes. If "
+               "Ansys integrates and SNPS re-rates toward Cadence, SNPS does "
+               "better than modelled; if the discount is deserved, it persists. "
+               "That is the live question and neither estimate answers it.",
     ),
     "VOO": ReturnEstimate(
         "VOO", eps_growth=0.065, current_multiple=21.5, target_multiple=18.8,
