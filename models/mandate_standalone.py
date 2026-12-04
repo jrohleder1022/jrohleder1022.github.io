@@ -1087,10 +1087,24 @@ BOOK: dict[str, ExposureSet] = {
         exposures=[
             Exposure(
                 "semi_rd",
-                0.95,
-                "This IS the business. EDA revenue is approximately a 9-12% "
-                "take-rate on semiconductor R&D spending. If those budgets "
-                "shrink, the take-rate business shrinks regardless of share.",
+                0.80,
+                "This IS the business: EDA revenue is approximately a 9-12% "
+                "take-rate on semiconductor R&D spending, and if those budgets "
+                "shrink the take-rate business shrinks regardless of share. "
+                "REVISED DOWN from 0.95 on 4 Dec 2026, and the reason is the "
+                "ANSYS ACQUISITION, which my 0.95 predated in reasoning even "
+                "though it postdated it in time. Ansys contributed $622.2M in "
+                "Q3 FY2026 alone -- roughly $2.5B annualised against FY2026 "
+                "revenue guided to ~$9.7B, so about 26% of the company is now "
+                "SIMULATION (mechanical, fluids, electromagnetics) sold to "
+                "aerospace, automotive and industrial customers whose spending "
+                "has nothing to do with semiconductor R&D budgets. "
+                "0.95 implied near-full pass-through for a company that is now "
+                "roughly three-quarters semiconductor. Not cut proportionally "
+                "to 0.70, because Ansys also sells chip thermal and "
+                "electromagnetic simulation into the same semiconductor "
+                "customers -- which is why Synopsys bought it. 0.80 splits the "
+                "difference and is defensible; 0.95 was not.",
             ),
             Exposure(
                 "ai_capex",
@@ -1099,7 +1113,27 @@ BOOK: dict[str, ExposureSet] = {
                 "Synopsys sells into R&D opex, not buildout capex. Chip design "
                 "continues whether or not a specific data center gets permitted. "
                 "Not zero — a severe enough capex winter eventually reaches R&D "
-                "budgets — but the transmission is slow and heavily damped.",
+                "budgets — but the transmission is slow and heavily damped. "
+                "CHALLENGED AND UPHELD, 4 Dec 2026. The challenge came from "
+                "Cadence failing a screen on criterion 4: its Palladium and "
+                "Protium emulation hardware is an estimated 12-15% of revenue, "
+                "a CAPITAL purchase sold on the AI cycle, and Synopsys sells "
+                "the same product line (ZeBu emulation, HAPS prototyping). So "
+                "0.15 looked too low. "
+                "THE EVIDENCE CUT THE OTHER WAY. (1) Synopsys does NOT disclose "
+                "hardware revenue -- it sits inside Design Automation with no "
+                "product-level split, so the channel cannot be sized from the "
+                "filings and is NOT estimated here. (2) Design IP is the most "
+                "directly AI-levered segment, since interface IP such as HBM "
+                "controllers and SerDes earns per-unit royalties on shipped AI "
+                "accelerators rather than on R&D budgets -- and it FELL 5.8% "
+                "YoY in Q2 FY2026, was guided to 'muted growth' for the year, "
+                "and only returned to growth in Q3. If AI capex were driving "
+                "this company, that is the line that would have been booming. "
+                "(3) Ansys is now ~26% of revenue with no AI linkage at all. "
+                "Net: 0.15 stands. The residual above zero is the undisclosed "
+                "hardware plus the IP royalty channel; it is not larger because "
+                "the royalty channel visibly did not fire.",
             ),
             Exposure(
                 "china_policy",
