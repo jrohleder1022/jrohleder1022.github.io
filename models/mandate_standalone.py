@@ -1372,6 +1372,144 @@ CANDIDATES: dict[str, ExposureSet] = {
             ),
         ],
     ),
+    "VOO": ExposureSet(
+        ticker="VOO",
+        thesis=(
+            "Vanguard S&P 500 ETF. The benchmark, and therefore the only "
+            "honest comparison for a concentrated book. Price ~$680, trailing "
+            "dividend yield 1.07-1.09%, expense ratio 0.03%. "
+            "VALUATION IS THE WHOLE STORY AND IT IS NOT FLATTERING. The "
+            "Shiller CAPE read 37.3 on 27 Nov 2026 against a long-run median "
+            "of 16.6 -- higher than 97.3% of months since 1881. Forward P/E "
+            "~21.5x against a 10-year average of 18.8x. Dividend yield ~1.1%, "
+            "near multi-decade lows. "
+            "FORECASTS AT THESE LEVELS: Goldman's CAPE-based model projected "
+            "3% nominal annualised; sell-side consensus averaged 6% (range "
+            "4-7%); the historical relationship for starting CAPE above 35 is "
+            "a ~3% median 10-year nominal CAGR with a very wide spread. "
+            "THE NON-OBVIOUS POINT FOR THIS PORTFOLIO: buying VOO does not "
+            "escape AI exposure. The Magnificent Seven is roughly a third of "
+            "the index, so you are buying NVDA, AAPL, MSFT, AMZN, GOOGL, META "
+            "and AVGO whether you want them or not -- including MORE GOOGL, "
+            "which this book already holds at 33% of equity."
+        ),
+        exposures=[
+            Exposure("market_beta", 1.00,
+                     "1.00 by definition. This IS the market factor."),
+            Exposure("ai_capex", 0.15,
+                     "NOT zero, and this is the least certain number in the "
+                     "entry -- it is built up from approximate index weights "
+                     "rather than a holdings file. NVDA at ~8% of the index "
+                     "times ~1.10, plus AVGO and the semi complex, contribute "
+                     "roughly +0.16; the hyperscalers that SPEND AI capex "
+                     "(MSFT, AMZN, GOOGL, META, ~16% combined at -0.15 to "
+                     "-0.20) offset about -0.03. Net ~0.15. Verify against "
+                     "actual sector weights before relying on it."),
+            Exposure("rates_duration", 0.55,
+                     "High for a diversified index, because the index itself "
+                     "is long-duration at 21.5x forward and a 37 CAPE. In 2022 "
+                     "the S&P fell ~25% on multiple compression with earnings "
+                     "still growing."),
+            Exposure("consumer_spending", 0.30,
+                     "Consumer discretionary and staples, plus the "
+                     "advertising-funded platforms, make household "
+                     "consumption a real revenue driver for ~20% of the index."),
+            Exposure("ad_cycle", 0.08,
+                     "GOOGL and META are ~6.5% of the index and most of their "
+                     "revenue is advertising."),
+            Exposure("regulatory", 0.20,
+                     "Antitrust on the platforms, drug pricing on healthcare, "
+                     "capital rules on financials. Diversified, so no single "
+                     "action is decisive."),
+        ],
+    ),
+    "SCHD": ExposureSet(
+        ticker="SCHD",
+        thesis=(
+            "Schwab US Dividend Equity ETF. Screens the Dow Jones US Dividend "
+            "100 for ten years of dividend payments plus quality (ROE, cash "
+            "flow to debt, dividend growth), then weights by yield. Price "
+            "$35.49 (3 Dec 2026), forward yield 3.00%, P/E ~19.2x, expense "
+            "ratio 0.06%. "
+            "WHY IT IS THE BETTER DIVERSIFIER THAN VOO FOR THIS BOOK: the "
+            "ten-year dividend-history screen mechanically excludes most of "
+            "the Magnificent Seven -- NVDA, AMZN, GOOGL and META either fail "
+            "the history test or carry negligible weight -- so the AI "
+            "concentration that comes free with VOO largely is not here. The "
+            "weight sits in energy, financials, consumer staples, "
+            "industrials and healthcare instead. "
+            "THE COST OF THAT: it is why SCHD has lagged. Underweighting the "
+            "thing that went up is the mechanism of both its "
+            "diversification and its underperformance, and those are the same "
+            "fact. At 19.2x against the index's 21.5x, with a 3.00% yield "
+            "against 1.1%, more of its return arrives as cash and less as "
+            "multiple expansion."
+        ),
+        exposures=[
+            Exposure("market_beta", 0.85,
+                     "Below 1. Value and quality tilt, high current yield, "
+                     "and a lower starting multiple all damp the beta."),
+            Exposure("ai_capex", 0.05,
+                     "Near zero, and for a structural reason rather than by "
+                     "intent: the ten-year dividend-history screen excludes "
+                     "companies that did not pay dividends through the 2010s, "
+                     "which is most of the AI complex."),
+            Exposure("consumer_spending", 0.45,
+                     "The highest of any holding in this file. Consumer "
+                     "staples and discretionary are large weights, and the "
+                     "dividend screen selects mature consumer-facing firms."),
+            Exposure("commodity_cycle", 0.35,
+                     "Energy is a persistent large weight in yield-weighted "
+                     "US dividend screens. This is physical commodity "
+                     "exposure, not the semiconductor capacity cycle."),
+            Exposure("rates_duration", 0.35,
+                     "Lower than VOO's 0.55. A 19.2x multiple and a 3% yield "
+                     "mean less of the value sits in distant cash flows -- "
+                     "but a high-yield equity basket also competes with bonds, "
+                     "which cuts the other way."),
+            Exposure("regulatory", 0.20,
+                     "Diversified across sectors; no single rule is decisive."),
+        ],
+    ),
+    "KO": ExposureSet(
+        ticker="KO",
+        thesis=(
+            "Coca-Cola. Concentrate sold to a bottler network, plus brands. "
+            "The classic quality compounder, and the question here is price, "
+            "not quality. Price ~$99.19 against $86.59 on 6 August 2026 and a "
+            "then-52-week range of $65.35-$90.92 -- so the current figure is "
+            "ABOVE that range and comes from one undated source. VERIFY IT. "
+            "Trailing diluted EPS ~$3.33, forward annual dividend $2.12 for a "
+            "~2.14% yield. "
+            "AT ~30x TRAILING EARNINGS THIS IS THE MOST EXPENSIVE THING IN "
+            "PORTFOLIO A relative to its own history. Coca-Cola has typically "
+            "traded 20-26x. A 6% earnings grower at 30x is the "
+            "quality-at-any-price trap: the business is excellent, the "
+            "dividend has risen for six decades, and the entry multiple still "
+            "does most of the work on a ten-year return."
+        ),
+        exposures=[
+            Exposure("ai_capex", 0.00,
+                     "None. Nobody's capital budget buys Coca-Cola."),
+            Exposure("consumer_spending", 0.35,
+                     "Real but the most defensive form of it. A $2 beverage "
+                     "is the last discretionary purchase a household cuts, "
+                     "and emerging-market volume growth is the actual driver."),
+            Exposure("rates_duration", 0.60,
+                     "HIGH, and it is the main risk. A 30x multiple on a 6% "
+                     "grower is a bond proxy: most of the value is in distant "
+                     "cash flows, and a staple yielding 2.1% competes directly "
+                     "with Treasuries at 4%+."),
+            Exposure("regulatory", 0.30,
+                     "Sugar taxes, labelling rules and GLP-1 drugs suppressing "
+                     "calorie consumption. Slow-moving, not binary."),
+            Exposure("commodity_cycle", 0.20,
+                     "Sweetener, aluminium and PET input costs, largely "
+                     "hedged and passed through over time."),
+            Exposure("market_beta", 0.60,
+                     "Low. The textbook defensive equity."),
+        ],
+    ),
     "EME": ExposureSet(
         ticker="EME",
         thesis=(
@@ -2926,6 +3064,58 @@ ESTIMATES: dict[str, ReturnEstimate] = {
         caveat="Same treatment as MU and for the same reason. To value either, "
                "normalize the margin first and then decide what to pay for "
                "normalized earnings. Anything else is extrapolating a shortage.",
+    ),
+    "VOO": ReturnEstimate(
+        "VOO", eps_growth=0.065, current_multiple=21.5, target_multiple=18.8,
+        dividend_yield=0.0110,
+        basis="6.5% is long-run nominal S&P 500 EPS growth, which has run "
+              "6-7% across cycles. 21.5x is the forward P/E; 18.8x is the "
+              "stated 10-year average, so -1.3%/yr of compression. Yield 1.1%. "
+              "Total ~6.3%. "
+              "BE AWARE THIS IS THE OPTIMISTIC END. It reverts the forward P/E "
+              "to a 10-YEAR mean. Reverting the CAPE of 37.3 toward its "
+              "century median of 16.6 instead would give a materially negative "
+              "multiple contribution, which is why Goldman's CAPE model says "
+              "3% and the historical record for CAPE above 35 says ~3% median. "
+              "Sell-side consensus is 6%. Treat 6.3% as the upper half of a "
+              "3-7% band, not a point estimate.",
+        caveat="The index is the benchmark, so this number is the hurdle every "
+               "single-stock judgment in this file has to clear. If the "
+               "concentrated book's 17.9% is right, it beats this by 11 points "
+               "a year. The question is not which number is bigger -- it is "
+               "how much confidence each deserves, and this one rests on two "
+               "observable inputs while that one rests on five separate "
+               "company forecasts.",
+    ),
+    "SCHD": ReturnEstimate(
+        "SCHD", eps_growth=0.055, current_multiple=19.2, target_multiple=17.0,
+        dividend_yield=0.0300,
+        basis="5.5% EPS growth: below the index because the dividend-history "
+              "screen excludes the fastest-growing companies by construction. "
+              "19.2x to 17.0x is -1.2%/yr -- the mildest compression of the "
+              "four Portfolio A names, because it starts cheapest. The 3.00% "
+              "forward yield does the heavy lifting: more than half the "
+              "expected return arrives as cash rather than as a re-rating.",
+        caveat="Its diversification and its underperformance are the SAME "
+               "FACT -- underweighting the AI complex is what makes it a "
+               "diversifier and what made it lag. Do not expect one without "
+               "the other.",
+    ),
+    "KO": ReturnEstimate(
+        "KO", eps_growth=0.06, current_multiple=29.8, target_multiple=22.0,
+        dividend_yield=0.0214,
+        basis="6% reported EPS growth. Management guides 7-9% comparable "
+              "currency-neutral, but FX has persistently clipped reported "
+              "growth below that. 29.8x is ~$99.19 over trailing diluted EPS "
+              "of $3.33. Target 22x is the middle of Coca-Cola's own long-run "
+              "20-26x range, giving -3.0%/yr of compression -- the STEEPEST "
+              "drag in Portfolio A. Net ~5.1%, the lowest expected return of "
+              "the four.",
+        caveat="PRICE IS UNVERIFIED. $99.19 is one undated source and sits "
+               "ABOVE the 52-week high of $90.92 recorded on 6 August 2026, "
+               "when the stock was $86.59. At $86.59 the multiple is 26.0x and "
+               "the expected return rises to ~7.3%. Check the live quote: this "
+               "single input moves the answer by two points a year.",
     ),
     "EME": ReturnEstimate(
         "EME", eps_growth=0.14, current_multiple=22.5, target_multiple=16.0,
