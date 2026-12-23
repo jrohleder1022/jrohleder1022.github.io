@@ -3866,10 +3866,26 @@ WARN_TOLERANCE = 0.03
 # theme is affordable for exactly as long as concentration generally is.
 # Below the first expiry rung there is no ceiling; above it, the ceiling
 # binds. That makes the rule say what the owner actually believes.
-AI_COMPLEX_CEILING_BY_SIZE: tuple[tuple[float, float], ...] = (
-    (0.0,      1.00),   # below $40k: no ceiling
-    (40_000.0, 0.75),
-    (75_000.0, 0.60),
+# REWRITTEN AS RATIOS 23 Dec 2026, for the same reason the non-correlated
+# floor was. The comment above says this ceiling "is now tied to §5, like the
+# non-correlated floor it mirrors" -- but it was keyed to hardcoded dollars,
+# $40,000 and $75,000, which are the SAME two back-fitted numbers §5 used
+# ($40,000/$27,400 = 1.46, $75,000/$27,400 = 2.74). Once §5's floor became a
+# real derivation these stopped being tied to anything, and the comment
+# describing them as tied became false. They now key off the same
+# affordable_book() the floor does, so funding the account raises this
+# ceiling exactly as it raises the concentration headroom -- which is what
+# "mirrors the non-correlated floor" was supposed to mean.
+#
+# The ratios 1.5 and 2.75 are KEPT DELIBERATELY and are not claimed to be
+# derived. They are a judgment about how fast a single-theme ceiling should
+# tighten, and unlike the §5 floor there is no test they can be checked
+# against -- nothing says what share of a book one theme may occupy. Labelled
+# as a judgment rather than dressed up as arithmetic.
+AI_COMPLEX_CEILING_BY_RATIO: tuple[tuple[float, float], ...] = (
+    (0.00, 1.00),   # at or below the affordable book: no ceiling
+    (1.50, 0.75),
+    (2.75, 0.60),
 )
 
 # --- §5 concentration expiry, DERIVED rather than tabled ------------------
@@ -3891,35 +3907,142 @@ AI_COMPLEX_CEILING_BY_SIZE: tuple[tuple[float, float], ...] = (
 # At $7,500/yr:  5 x 7,500 / 0.5 = $75,000.
 #
 # So maxing the Roth nearly triples the book value you can run concentrated.
+# --- the two JUDGMENTS this section rests on -------------------------------
+#
+# Everything downstream is derived, but these two are asserted. Saying so
+# matters, because the headline "$27,400 of concentration headroom" is LINEAR
+# IN BOTH, and across defensible values it ranges from $12,646 to $54,800 --
+# a 4.3x spread on a number the report states to the dollar. Use
+# `threshold_sensitivity()` to print that grid rather than trusting the point
+# estimate.
+#
+# DRAWDOWN_ASSUMPTION is deliberately HARSHER than the engine's own modelled
+# book-level worst case, which sits near -36%. The two have never been
+# reconciled and should not be: the scenario set covers the shocks that were
+# thought of, and 50% is the allowance for the one that was not.
 DRAWDOWN_ASSUMPTION = 0.50
 REBUILD_YEARS_LIMIT = 5.0
-ASSUMED_ANNUAL_CONTRIBUTION = 2_740.0
 
-# Required non-correlated floor, as a function of how far past the affordable
-# threshold the book has grown. Ratios, not dollars.
-EXPIRY_RUNGS: tuple[tuple[float, float], ...] = (
-    (1.0, 0.00),   # at or below the affordable book: no ballast required
-    (1.5, 0.20),   # 50% past it
-    (2.75, 0.30),  # nearly 3x past it
-)
+# What a "non-correlated" holding actually loses in the same event. NOT zero.
+# Added 23 Dec 2026 after the CME review: the equity names this account can
+# reach do not behave like ballast when it matters. CME fell ~70% peak-to-
+# trough in 2008 against the S&P's ~51% -- WORSE than the market, in the one
+# crisis its revenue model was supposed to hedge -- and roughly in line in
+# 2020 and 2022. A diversified dividend ETF was measured making the modelled
+# drawdown slightly WORSE. So 0.10 is generous, not conservative: it assumes
+# access to something closer to Treasuries than to an exchange operator. If
+# the ballast sleeve is filled with equities, this number is wrong and the
+# floor it produces is too low.
+BALLAST_DRAWDOWN = 0.10
+
+# Cap on the derived floor. The rebuild test below has a DOMAIN OF VALIDITY:
+# it assumes contributions are the repair mechanism. Once the book is large
+# relative to contributions that stops being true -- drawdowns are then
+# repaired by compounding, not by saving -- and the formula runs away,
+# demanding 80% ballast at 2.75x and 94% at 4x. Those are not answers, they
+# are the test being extrapolated past its own assumption. The cap is where
+# the rule stops pretending to know.
+MAX_REQUIRED_NON_CORRELATED = 0.35
+
+# A LAST-RESORT FALLBACK, not an assumption the model is entitled to make.
+# Renamed from ASSUMED_ANNUAL_CONTRIBUTION on 23 Dec 2026. The old name let it
+# sit as a silent default on audit(), four lines below a comment congratulating
+# this file for deriving thresholds instead of hardcoding them. Using it now
+# raises a WARNING, because every §5 and §9 figure is keyed off it.
+FALLBACK_ANNUAL_CONTRIBUTION = 2_740.0
 
 
 def affordable_book(annual_contribution: float) -> float:
-    """Book value at which a 50% drawdown still rebuilds inside the limit."""
+    """Book value at which a full drawdown still rebuilds inside the limit."""
     return REBUILD_YEARS_LIMIT * annual_contribution / DRAWDOWN_ASSUMPTION
 
 
 def required_non_correlated(book_total: float, annual_contribution: float) -> float:
-    """Non-correlated floor implied by the rebuild test at this size."""
-    threshold = affordable_book(annual_contribution)
-    if threshold <= 0:
-        return EXPIRY_RUNGS[-1][1]
-    ratio = book_total / threshold
-    floor = 0.0
-    for rung, required in EXPIRY_RUNGS:
-        if ratio >= rung:
-            floor = required
-    return floor
+    """Non-correlated floor DERIVED from the rebuild test, not tabled.
+
+    REPLACED A BACK-FITTED TABLE on 23 Dec 2026. The previous version used
+    rungs of (1.0, 0%), (1.5, 20%), (2.75, 30%) and the file described them as
+    derived ratios that had replaced hardcoded dollar thresholds. They were
+    not derived. The old thresholds were $40,000 and $75,000, and:
+
+        $40,000 / $27,400 = 1.46  ->  rung 1.5
+        $75,000 / $27,400 = 2.74  ->  rung 2.75
+
+    The rungs WERE the old dollar table divided by the new denominator. That
+    is not the sin, though; the sin is that they do not satisfy the principle
+    the section claims to enforce. Checked against their own five-year test:
+
+        book     ratio   old f   blended dd   rebuild yrs
+        $27,400   1.00      0%        50.0%           5.0   OK
+        $41,100   1.50     20%        42.0%           6.3   FAILS
+        $75,350   2.75     30%        38.0%          10.4   FAILS
+
+    A rule that breaches its own stated test at two of its three rungs is
+    worse than no rule, by this file's own argument about the 25% position cap.
+
+    The derivation. Hold fraction `f` in something that falls BALLAST_DRAWDOWN
+    while the rest falls DRAWDOWN_ASSUMPTION. Require the blended loss to
+    still rebuild inside REBUILD_YEARS_LIMIT:
+
+        book x [(1-f)*d_risk + f*d_ballast] <= limit x contribution
+
+    Solving for f:
+
+        f >= (book*d_risk - limit*contribution) / (book*(d_risk - d_ballast))
+
+    This is continuous rather than stepped, it holds the rebuild test exactly
+    until the cap binds, and it is STRICTER than the table it replaces -- 21%
+    at $32,880 where the old rungs asked for nothing, and 35% by $38,056.
+    That tightening is the point: the old numbers were lenient because they
+    were reverse-engineered from a table, not computed from the test.
+
+    At today's $14,563 against a $27,400 threshold (0.53x) this returns 0.00,
+    exactly as the old version did. The fix creates no new breach, which was
+    a hard requirement -- this file documents twice that a permanently
+    breached rule teaches its owner to step past rules.
+    """
+    if annual_contribution <= 0:
+        return MAX_REQUIRED_NON_CORRELATED
+    spread = DRAWDOWN_ASSUMPTION - BALLAST_DRAWDOWN
+    if spread <= 0:
+        # Ballast that falls as hard as everything else cannot fix a rebuild
+        # time, at any weight. Say so rather than dividing by zero.
+        return MAX_REQUIRED_NON_CORRELATED
+    numerator = (book_total * DRAWDOWN_ASSUMPTION
+                 - REBUILD_YEARS_LIMIT * annual_contribution)
+    if numerator <= 0:
+        return 0.0
+    floor = numerator / (book_total * spread)
+    return min(max(floor, 0.0), MAX_REQUIRED_NON_CORRELATED)
+
+
+def threshold_sensitivity(
+    annual_contribution: float,
+    drawdowns: tuple[float, ...] = (0.35, 0.50, 0.65),
+    year_limits: tuple[float, ...] = (3.0, 5.0, 7.0),
+) -> str:
+    """Print the affordable-book threshold across the two asserted constants.
+
+    Exists because §5 reports a single dollar figure to the dollar, and that
+    figure is the product of two judgments. Anyone acting on the threshold
+    should see its width first.
+    """
+    header = f"  {'limit':>7}" + "".join(f"{f'dd={d:.2f}':>12}" for d in drawdowns)
+    lines = [
+        f"  affordable book = REBUILD_YEARS_LIMIT x ${annual_contribution:,.0f} "
+        f"/ DRAWDOWN_ASSUMPTION",
+        f"  live setting: {REBUILD_YEARS_LIMIT:.0f}yr / {DRAWDOWN_ASSUMPTION:.2f} "
+        f"= ${affordable_book(annual_contribution):,.0f}",
+        "",
+        header,
+        "  " + "-" * (7 + 12 * len(drawdowns)),
+    ]
+    for yrs in year_limits:
+        row = f"  {yrs:>6.0f}y"
+        for dd in drawdowns:
+            row += f"{yrs * annual_contribution / dd:>12,.0f}"
+        lines.append(row)
+    return "\n".join(lines)
 
 
 # --- turnover, the one documented behavioural flaw -------------------------
@@ -4078,23 +4201,35 @@ def _check_structural_consistency(book: Book) -> list[Finding]:
     return []
 
 
-def _check_themes(book: Book) -> list[Finding]:
+def _check_themes(book: Book, annual_contribution: float) -> list[Finding]:
+    # Took only `book` until 23 Dec 2026, which is precisely why the AI ceiling
+    # was keyed to hardcoded dollars: the function had no way to compute
+    # affordable_book(), so the thresholds could not be derived even in
+    # principle. The missing parameter was the cause, not the symptom.
     findings: list[Finding] = []
     themes = book.theme_weights()
 
     ai_complex = sum(w for t, w in themes.items() if t in ("ai_hardware", "ai_platform", "eda"))
+    threshold = affordable_book(annual_contribution)
+    ratio = book.total_value / threshold if threshold > 0 else float("inf")
     ceiling = 1.00
-    for threshold, limit in AI_COMPLEX_CEILING_BY_SIZE:
-        if book.total_value >= threshold:
+    binds_at = None
+    for rung, limit in AI_COMPLEX_CEILING_BY_RATIO:
+        if ratio >= rung:
             ceiling = limit
+    for rung, limit in AI_COMPLEX_CEILING_BY_RATIO:
+        if limit < 1.0:
+            binds_at = rung * threshold
+            break
     if ai_complex > ceiling:
         findings.append(
             Finding(
                 Severity.BREACH,
                 "3",
                 f"AI/semiconductor complex is {ai_complex:.1%} of equity, above "
-                f"the {ceiling:.0%} ceiling that applies at a book value of "
-                f"${book.total_value:,.0f}.",
+                f"the {ceiling:.0%} ceiling that applies at {ratio:.2f}x the "
+                f"${threshold:,.0f} affordable book "
+                f"(book value ${book.total_value:,.0f}).",
                 "New money goes to non-correlated names until this clears.",
             )
         )
@@ -4104,8 +4239,9 @@ def _check_themes(book: Book) -> list[Finding]:
                 Severity.NOTE,
                 "3",
                 f"AI/semiconductor complex is {ai_complex:.1%}. No ceiling "
-                f"applies below ${AI_COMPLEX_CEILING_BY_SIZE[1][0]:,.0f} — "
-                f"single-theme concentration is affordable for as long as "
+                f"applies below ${binds_at:,.0f} — 1.50x the ${threshold:,.0f} "
+                f"affordable book, so raising contributions raises this ceiling "
+                f"too. Single-theme concentration is affordable for as long as "
                 f"concentration generally is, per §5.",
             )
         )
@@ -4175,14 +4311,18 @@ def _check_concentration_expiry(
     threshold = affordable_book(annual_contribution)
     non_correlated = book.theme_weights(include_cash=False).get("non_correlated", 0.0)
 
-    drawdown = total * 0.5
+    # Was a bare 0.5, duplicating DRAWDOWN_ASSUMPTION four lines from the
+    # constant itself. Changing the constant would have moved the threshold
+    # and the floor while this sentence went on saying "50%".
+    drawdown = total * DRAWDOWN_ASSUMPTION
     rebuild_years = drawdown / annual_contribution if annual_contribution > 0 else float("inf")
 
     findings.append(
         Finding(
             Severity.NOTE,
             "5",
-            f"Portfolio ${total:,.0f}. A 50% drawdown costs ${drawdown:,.0f} and "
+            f"Portfolio ${total:,.0f}. A {DRAWDOWN_ASSUMPTION:.0%} drawdown costs "
+            f"${drawdown:,.0f} and "
             f"takes {rebuild_years:.1f} years to rebuild at "
             f"${annual_contribution:,.0f}/yr. Concentration stays affordable to "
             f"${threshold:,.0f} at this contribution rate — "
@@ -4353,12 +4493,35 @@ def _check_funding(book: Book) -> list[Finding]:
     return findings
 
 
-def audit(book: Book, annual_contribution: float = ASSUMED_ANNUAL_CONTRIBUTION) -> list[Finding]:
-    """Run the full policy audit, most severe first."""
+def audit(book: Book, annual_contribution: float | None = None) -> list[Finding]:
+    """Run the full policy audit, most severe first.
+
+    `annual_contribution` DEFAULTED TO A HARDCODED 2,740.0 until 23 Dec 2026,
+    which was the one remaining instance of the bug §5's own comment claims to
+    have eliminated. The threshold, the required floor and the Roth-headroom
+    finding all key off this number. A stale default did not fail loudly -- it
+    produced a confident, wrong dollar figure and the report stated it to the
+    dollar. The default is now None, and falling back is itself a finding.
+    """
     findings: list[Finding] = []
+    if annual_contribution is None:
+        annual_contribution = FALLBACK_ANNUAL_CONTRIBUTION
+        findings.append(
+            Finding(
+                Severity.WARNING,
+                "5",
+                f"No contribution rate supplied, so §5 and §9 fell back to "
+                f"${FALLBACK_ANNUAL_CONTRIBUTION:,.0f}/yr. Every threshold below "
+                f"is derived from it — the ${affordable_book(FALLBACK_ANNUAL_CONTRIBUTION):,.0f} "
+                f"affordable book, the required non-correlated floor, and the "
+                f"Roth headroom. Pass the real figure (portfolio.json → "
+                f"annual_contribution) before acting on any of them.",
+                "A threshold derived from a guessed input is a guess with a dollar sign on it.",
+            )
+        )
     findings += _check_structural_consistency(book)
     findings += _check_position_limits(book)
-    findings += _check_themes(book)
+    findings += _check_themes(book, annual_contribution)
     findings += _check_concentration_expiry(book, annual_contribution)
     findings += _check_sizing_dead_zone(book)
     findings += _check_roth_headroom(book, annual_contribution)
