@@ -213,14 +213,36 @@ def correlation(
 def factor_concentration(
     exposures: Mapping[str, ExposureSet], weights: Mapping[str, float]
 ) -> FactorConcentration:
-    """Weight-average factor loading across the book."""
+    """Weight-average factor loading across the book.
+
+    RAISES ON AN UNKNOWN TICKER, as of 30 Dec 2026. It used to `continue`
+    past one, and that silent skip corrupted a live report without anyone
+    noticing. Real holdings were NVDA and IONQ; `BOOK` still listed AMD and
+    had never heard of either, so both were dropped and the report printed:
+
+        ai_capex  +0.06        (truth: +0.25)
+        AI/semiconductor complex is 79.8%
+
+    Those two lines contradict each other on their face -- a book that is
+    four-fifths AI with no AI-capex loading -- and the contradiction survived
+    because the wrong number was the reassuring one. `run_scenario` already
+    raised in this situation; this function disagreed with it, so the same
+    bad input crashed one section and quietly falsified another.
+
+    The caller's job is to pass merged profiles, e.g. {**BOOK, **CANDIDATES}.
+    """
     out: dict[str, float] = {}
     total = sum(weights.values()) or 1.0
+    missing = [t for t in weights if t not in exposures]
+    if missing:
+        raise KeyError(
+            f"no factor profile for {missing!r}. A position with no declared "
+            "exposures is an unmeasured risk, and averaging the rest without "
+            "it understates every loading it would have carried. Pass merged "
+            "profiles ({**BOOK, **CANDIDATES}) or declare it in factors.py."
+        )
     for ticker, weight in weights.items():
-        profile = exposures.get(ticker)
-        if profile is None:
-            continue
-        for factor, beta in profile.as_map().items():
+        for factor, beta in exposures[ticker].as_map().items():
             out[factor] = out.get(factor, 0.0) + beta * (weight / total)
     return FactorConcentration(dict(sorted(out.items(), key=lambda kv: -abs(kv[1]))))
 

@@ -6099,14 +6099,36 @@ def correlation(
 def factor_concentration(
     exposures: Mapping[str, ExposureSet], weights: Mapping[str, float]
 ) -> FactorConcentration:
-    """Weight-average factor loading across the book."""
+    """Weight-average factor loading across the book.
+
+    RAISES ON AN UNKNOWN TICKER, as of 30 Dec 2026. It used to `continue`
+    past one, and that silent skip corrupted a live report without anyone
+    noticing. Real holdings were NVDA and IONQ; `BOOK` still listed AMD and
+    had never heard of either, so both were dropped and the report printed:
+
+        ai_capex  +0.06        (truth: +0.25)
+        AI/semiconductor complex is 79.8%
+
+    Those two lines contradict each other on their face -- a book that is
+    four-fifths AI with no AI-capex loading -- and the contradiction survived
+    because the wrong number was the reassuring one. `run_scenario` already
+    raised in this situation; this function disagreed with it, so the same
+    bad input crashed one section and quietly falsified another.
+
+    The caller's job is to pass merged profiles, e.g. {**BOOK, **CANDIDATES}.
+    """
     out: dict[str, float] = {}
     total = sum(weights.values()) or 1.0
+    missing = [t for t in weights if t not in exposures]
+    if missing:
+        raise KeyError(
+            f"no factor profile for {missing!r}. A position with no declared "
+            "exposures is an unmeasured risk, and averaging the rest without "
+            "it understates every loading it would have carried. Pass merged "
+            "profiles ({**BOOK, **CANDIDATES}) or declare it in factors.py."
+        )
     for ticker, weight in weights.items():
-        profile = exposures.get(ticker)
-        if profile is None:
-            continue
-        for factor, beta in profile.as_map().items():
+        for factor, beta in exposures[ticker].as_map().items():
             out[factor] = out.get(factor, 0.0) + beta * (weight / total)
     return FactorConcentration(dict(sorted(out.items(), key=lambda kv: -abs(kv[1]))))
 
@@ -6163,6 +6185,20 @@ def horizon_grid(
 
 
 
+
+# Every profile the engine knows, held or not. Added 30 Dec 2026.
+#
+# `BOOK` is a hand-maintained list of what is supposedly held, and it drifted:
+# it still named AMD, which had been sold, and had never been given NVDA or
+# IONQ, which were held. The actual holdings come from portfolio.json, so BOOK
+# is metadata about the holdings rather than the holdings themselves -- and
+# passing it where a PROFILE LOOKUP was wanted meant two real positions could
+# not be found. `run_scenario` raised; `factor_concentration` silently skipped
+# them and printed an ai_capex loading of +0.06 against a true +0.25.
+#
+# Nothing downstream wants "the profiles of things I think are held". It wants
+# "the profile of this ticker", which is this.
+PROFILES = {**BOOK, **CANDIDATES}
 
 RULE = "=" * 78
 THIN = "-" * 78
@@ -6242,7 +6278,7 @@ def report_policy(book: Book, contribution: float, using_basis: bool) -> None:
     # there is no US tax liability for a foreign tax credit to offset. This
     # prints only when a HELD position is a non-US issuer, so it stays silent
     # for an all-US book instead of adding noise.
-    profiles = {**BOOK, **CANDIDATES}
+    profiles = PROFILES
     notes = [
         profiles[p.ticker].roth_withholding_note()
         for p in book.positions
@@ -6272,7 +6308,7 @@ def report_risk(book: Book, contribution: float, prices: pd.DataFrame | None) ->
     print(f"\n  {conc.verdict()}")
 
     section("3. FACTOR CONCENTRATION")
-    fc = risk.factor_concentration(BOOK, weights)
+    fc = risk.factor_concentration(PROFILES, weights)
     for factor, load in fc.loadings.items():
         bar = "#" * int(abs(load) * 40)
         print(f"  {factor:<16} {load:+.2f}  {bar}")
@@ -6308,7 +6344,7 @@ def report_scenarios(book: Book) -> None:
     section("6. SCENARIO ANALYSIS")
     weights = book.weights()
     value = book.total_value
-    results = scenarios.run_all(BOOK, weights)
+    results = scenarios.run_all(PROFILES, weights)
 
     print(f"  Portfolio ${value:,.0f} (equity ${book.equity_value:,.0f} + cash ${book.cash:,.0f})")
     print("  Equity impacts below; cash is unshocked, so whole-portfolio")
@@ -6378,8 +6414,8 @@ def report_candidate(book: Book, ticker: str, contribution: float) -> None:
 
     print(f"  Thesis on file: {profile.thesis}\n")
 
-    before = risk.factor_concentration(BOOK, book.weights())
-    merged = {**BOOK, ticker: profile}
+    before = risk.factor_concentration(PROFILES, book.weights())
+    merged = {**PROFILES, ticker: profile}
     after = risk.factor_concentration(merged, hypothetical.weights())
 
     print(f"  {'Factor':<16} {'before':>8} {'after':>8} {'change':>9}")

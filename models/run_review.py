@@ -88,7 +88,7 @@ print(findings_df[["severity", "section", "message"]].to_string(index=False))
 
 
 # %% 4 — Factor concentration, and what each candidate would do to it
-fc_now = risk.factor_concentration(BOOK, book.weights())
+fc_now = risk.factor_concentration({**BOOK, **CANDIDATES}, book.weights())
 
 rows = {"current": fc_now.loadings}
 for ticker, profile in CANDIDATES.items():
